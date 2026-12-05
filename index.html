@@ -273,6 +273,19 @@
   <script>
     const VIDEO_ID = "zSmwIonV55U";
 
+    // ★この関数を VOICES より上に追加することでタイムスタンプでの指定が可能になります
+    function toSec(timeStr) {
+      if (typeof timeStr === "number") return timeStr;
+      const parts = timeStr.split(":").map(Number);
+      if (parts.length === 2) {
+        return parts[0] * 60 + parts[1];
+      }
+      if (parts.length === 3) {
+        return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      }
+      return 0;
+    }
+    
     // トランスクリプトのタイムスタンプを基準にしたサンプル区間（秒単位）
     // 実機確認しながら start / end の小数点以下を微調整してください
     const VOICES = [
