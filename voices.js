@@ -12,6 +12,10 @@ window.VOICE_CONFIG = {
     zSmwIonV55U: {
       title: "【ライラの枠】収益化記念！歌枠リレー！【 #UNIT_B / #清澄ライラ】",
       url: "https://www.youtube.com/live/zSmwIonV55U"
+    },
+    irE4c5EUNoI: {
+      title: "【MiSide】物語＆ギミックに魅了されちゃうドキドキ大傑作ホラーゲーム【 #UNIT_B / #清澄ライラ】",
+      url: "https://www.youtube.com/live/irE4c5EUNoI"
     }
   },
 
@@ -74,6 +78,22 @@ window.VOICE_CONFIG = {
       category: "エンディング",
       start: 2871.1,
       end: "47:59.0"
+    },
+    {
+      id: "miside-windows",
+      videoId: "irE4c5EUNoI",
+      label: "Windowsになったんです…わーい！",
+      category: "おしゃべり",
+      start: "05:00.0",
+      end: "05:13.0"
+    },
+    {
+      id: "miside-scary-honest",
+      videoId: "irE4c5EUNoI",
+      label: "正直、私にも怖い…！",
+      category: "おしゃべり",
+      start: "06:58.0",
+      end: "07:06.0"
     }
   ]
 };
