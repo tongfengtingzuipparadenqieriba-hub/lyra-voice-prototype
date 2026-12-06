@@ -744,4 +744,85 @@
             player.pauseVideo();
             clearMonitor();
             statusDotEl.classList.remove("is-active");
-            statusTextEl.textCont
+            statusTextEl.textContent = "再生完了（再クリックでリピート）";
+          }
+        } else if (state === YT.PlayerState.BUFFERING) {
+          statusTextEl.textContent = "読み込み中...";
+        }
+      }, 50);
+    }
+
+    function playVoice(voice) {
+      nowPlayingEl.textContent = voice.label;
+      currentVoice = voice;
+      syncActiveCard();
+
+      if (!isPlayerReady || !player) {
+        pendingVoice = voice;
+        statusTextEl.textContent = "プレーヤー初期化待ち...";
+        return;
+      }
+
+      if (loadedVideoId !== voice.videoId) {
+        loadedVideoId = voice.videoId;
+        player.loadVideoById({
+          videoId: voice.videoId,
+          startSeconds: voice.start
+        });
+      } else {
+        player.seekTo(voice.start, true);
+        player.playVideo();
+      }
+
+      startSegmentMonitor(voice);
+    }
+
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player("player", {
+        videoId: DEFAULT_VIDEO_ID,
+        playerVars: {
+          playsinline: 1,
+          controls: 1,
+          rel: 0
+        },
+        events: {
+          onReady: () => {
+            isPlayerReady = true;
+            statusTextEl.textContent = "準備完了";
+            if (pendingVoice) {
+              const target = pendingVoice;
+              pendingVoice = null;
+              playVoice(target);
+            }
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              statusDotEl.classList.remove("is-active");
+            }
+          }
+        }
+      });
+    };
+
+    document.getElementById("stopBtn").addEventListener("click", stopPlayback);
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const pool = getFilteredVoices().length > 0 ? getFilteredVoices() : VOICES;
+      const idx = Math.floor(Math.random() * pool.length);
+      playVoice(pool[idx]);
+    });
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+
+    renderArchiveLinks();
+    renderTabs();
+    renderCards();
+  </script>
+</body>
+</html>
