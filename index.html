@@ -60,6 +60,15 @@
       margin-bottom: 22px;
     }
 
+    .hero-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .hero-tag {
       display: inline-flex;
       align-items: center;
@@ -70,10 +79,30 @@
       color: var(--sub-violet);
       background: var(--surface-solid);
       border: 1px solid var(--line);
-      padding: 4px 15px;
+      padding: 4px 14px;
       border-radius: var(--radius-sm);
       box-shadow: 0 4px 14px rgba(136, 113, 226, 0.08);
-      margin-bottom: 12px;
+    }
+
+    .earphone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--sub-violet-dark);
+      background: var(--sub-violet-soft);
+      border: 1px solid rgba(136, 113, 226, 0.3);
+      padding: 4px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .earphone-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--sub-violet);
+      flex-shrink: 0;
     }
 
     .hero h1 {
@@ -419,7 +448,16 @@
 <body>
   <div class="wrap">
     <header class="hero">
-      <div class="hero-tag">LYRA VOICE ARCHIVE</div>
+      <div class="hero-badges">
+        <span class="hero-tag">LYRA VOICE ARCHIVE</span>
+        <span class="earphone-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+          </svg>
+          イヤフォン推奨
+        </span>
+      </div>
       <h1>清澄ライラのふしぎなボイス</h1>
       <p>配信のひとこまや音あそびを、気になる瞬間だけ切り出して何度でも聴けるファンメイド・ボイスデッキ</p>
     </header>
