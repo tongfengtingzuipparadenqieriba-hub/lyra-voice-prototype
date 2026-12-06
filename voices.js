@@ -100,7 +100,7 @@ window.VOICE_CONFIG = {
     {
       id: "miside-greeting-lyra",
       videoId: "irE4c5EUNoI",
-      label: "みなさ～ん、清澄ライラでーす",
+      label: "みなさ～ん、こんばんは〜、えへへ",
       category: "あいさつ・MC",
       start: "01:12.0",
       end: "01:27.0"
