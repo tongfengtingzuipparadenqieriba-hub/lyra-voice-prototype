@@ -93,7 +93,8 @@ window.VOICE_CONFIG = {
       label: "正直、私にも怖い…！",
       category: "おしゃべり",
       start: "06:58.0",
-      end: "07:06.0"
+      end: "07:06.0",
+      loud: true
     }
   ]
 };
