@@ -377,6 +377,24 @@
       border-radius: var(--radius-sm);
     }
 
+    .card-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-warn {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #8a4b08;
+      background: rgba(245, 166, 35, 0.18);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.02em;
+    }
+    
     .fav-toggle {
       background: none;
       border: none;
@@ -850,10 +868,12 @@
           selectedCategory === "すべて" ||
           (selectedCategory === "お気に入り" && favorites.has(v.id)) ||
           v.category === selectedCategory;
+        const warnText = v.loud ? "音量注意" : "";
         const matchQuery =
           !q ||
           v.label.toLowerCase().includes(q) ||
-          v.category.toLowerCase().includes(q);
+          v.category.toLowerCase().includes(q) ||
+          warnText.includes(q);
         return matchCat && matchQuery;
       });
     }
@@ -876,9 +896,16 @@
 
         const isFav = favorites.has(voice.id);
 
+        const warnBadge = voice.loud
+          ? `<span class="card-warn">音量注意</span>`
+          : "";
+
         card.innerHTML = `
           <div class="card-top">
-            <span class="card-cat">${voice.category}</span>
+            <div class="card-badges">
+              <span class="card-cat">${voice.category}</span>
+              ${warnBadge}
+            </div>
             <button
               type="button"
               class="fav-toggle ${isFav ? "is-fav" : ""}"
