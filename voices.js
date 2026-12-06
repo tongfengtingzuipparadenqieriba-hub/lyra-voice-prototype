@@ -103,7 +103,7 @@ window.VOICE_CONFIG = {
       label: "みなさ～ん、こんばんは〜、えへへ",
       category: "あいさつ・MC",
       start: "01:12.0",
-      end: "01:27.0"
+      end: "01:23.0"
     },
     {
       id: "miside-lyra-pov",
