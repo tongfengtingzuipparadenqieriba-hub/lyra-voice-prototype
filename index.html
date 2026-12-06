@@ -20,8 +20,6 @@
       --text-main: #231f32;
       --text-sub: #655f7a;
       --line: rgba(136, 113, 226, 0.18);
-      --playing: #22b07d;
-      --playing-soft: rgba(34, 176, 125, 0.1);
       --fav: #e5a50a;
 
       --radius-lg: 22px;
@@ -431,7 +429,14 @@
       color: var(--text-sub);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      list-style: none;
     }
 
     footer a {
@@ -500,87 +505,44 @@
       <p>
         本サイトはファンによる非公式の二次創作サイトであり、カバー株式会社およびホロライブプロダクション、mekParkとは一切関係ありません。
       </p>
-      <p>
-        出典アーカイブ：<a href="https://www.youtube.com/live/zSmwIonV55U" target="_blank" rel="noopener noreferrer">【ライラの枠】収益化記念！歌枠リレー！【 #UNIT_B / #清澄ライラ】</a>
-      </p>
+      <div>
+        <span>出典アーカイブ：</span>
+        <ul id="archiveLinks" class="archive-list"></ul>
+      </div>
     </footer>
   </div>
 
+  <!-- ボイスデータ定義ファイルを先に読み込む -->
+  <script src="voices.js"></script>
+
   <script>
-    const VIDEO_ID = "zSmwIonV55U";
     const FAV_STORAGE_KEY = "lyra_voice_favs_v1";
 
     function toSec(timeStr) {
       if (typeof timeStr === "number") return timeStr;
-      const parts = timeStr.split(":").map(Number);
+      const parts = String(timeStr).split(":").map(Number);
       if (parts.length === 2) return parts[0] * 60 + parts[1];
       if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
       return 0;
     }
 
-    const VOICES = [
-      {
-        id: "moshi-moshi",
-        label: "もしもし聞こえますか？",
-        category: "あいさつ・MC",
-        start: 158.0,
-        end: 164.5
-      },
-      {
-        id: "koe-gatagata",
-        label: "声がガタガタです…",
-        category: "あいさつ・MC",
-        start: 579.0,
-        end: 584.2
-      },
-      {
-        id: "raira-tan",
-        label: "「ライラたん」て呼んでいいですよ",
-        category: "あいさつ・MC",
-        start: toSec("15:29.0"),
-        end: toSec("15:33.4")
-      },
-      {
-        id: "osenbei",
-        label: "おせんべい喋りました",
-        category: "おしゃべり",
-        start: toSec("16:27.5"),
-        end: toSec("16:34.1")
-      },
-      {
-        id: "plank-3min",
-        label: "プランク3分てキツくて…",
-        category: "おしゃべり",
-        start: toSec("27:21.5"),
-        end: toSec("27:28.6")
-      },
-      {
-        id: "ika-senbei",
-        label: "イカせんべいの音です",
-        category: "音あそび",
-        start: 2436.0,
-        end: 2444.0
-      },
-      {
-        id: "ramune-can",
-        label: "たまごっちラムネのカンカンの音",
-        category: "音あそび",
-        start: 2455.0,
-        end: 2466.0
-      },
-      {
-        id: "bye-bye",
-        label: "ありがとうございました！バイバイ",
-        category: "エンディング",
-        start: 2871.1,
-        end: toSec("47:59.0")
-      }
-    ];
+    // voices.js から設定とデータを正規化して取得
+    const CONFIG = window.VOICE_CONFIG || { defaultVideoId: "", archives: {}, voices: [] };
+    const DEFAULT_VIDEO_ID = CONFIG.defaultVideoId;
+    const VOICES = (CONFIG.voices || []).map((v) => ({
+      ...v,
+      videoId: v.videoId || DEFAULT_VIDEO_ID,
+      start: toSec(v.start),
+      end: toSec(v.end)
+    }));
 
-    const CATEGORIES = ["すべて", "お気に入り", "あいさつ・MC", "おしゃべり", "音あそび", "エンディング"];
+    // カテゴリタブをデータから自動構築（重複排除）
+    const dynamicCategories = [...new Set(VOICES.map((v) => v.category).filter(Boolean))];
+    const CATEGORIES = ["すべて", "お気に入り", ...dynamicCategories];
 
     let player = null;
     let isPlayerReady = false;
+    let loadedVideoId = DEFAULT_VIDEO_ID;
     let monitorTimer = null;
     let currentVoice = null;
     let pendingVoice = null;
@@ -621,6 +583,20 @@
     function formatDuration(start, end) {
       const dur = Math.max(0, end - start);
       return `${dur.toFixed(1)}秒`;
+    }
+
+    function renderArchiveLinks() {
+      const listEl = document.getElementById("archiveLinks");
+      const archives = CONFIG.archives || {};
+      const entries = Object.entries(archives);
+      if (entries.length === 0) return;
+
+      listEl.innerHTML = entries
+        .map(
+          ([id, info]) =>
+            `<li><a href="${info.url || `https://www.youtube.com/watch?v=${id}`}" target="_blank" rel="noopener noreferrer">${info.title || id}</a></li>`
+        )
+        .join("");
     }
 
     function renderTabs() {
@@ -768,75 +744,4 @@
             player.pauseVideo();
             clearMonitor();
             statusDotEl.classList.remove("is-active");
-            statusTextEl.textContent = "再生完了（再クリックでリピート）";
-          }
-        } else if (state === YT.PlayerState.BUFFERING) {
-          statusTextEl.textContent = "読み込み中...";
-        }
-      }, 50);
-    }
-
-    function playVoice(voice) {
-      nowPlayingEl.textContent = voice.label;
-      currentVoice = voice;
-      syncActiveCard();
-
-      if (!isPlayerReady || !player) {
-        pendingVoice = voice;
-        statusTextEl.textContent = "プレーヤー初期化待ち...";
-        return;
-      }
-
-      player.seekTo(voice.start, true);
-      player.playVideo();
-      startSegmentMonitor(voice);
-    }
-
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-
-    window.onYouTubeIframeAPIReady = function () {
-      player = new YT.Player("player", {
-        videoId: VIDEO_ID,
-        playerVars: {
-          playsinline: 1,
-          controls: 1,
-          rel: 0
-        },
-        events: {
-          onReady: () => {
-            isPlayerReady = true;
-            statusTextEl.textContent = "準備完了";
-            if (pendingVoice) {
-              const target = pendingVoice;
-              pendingVoice = null;
-              playVoice(target);
-            }
-          },
-          onStateChange: (event) => {
-            if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-              statusDotEl.classList.remove("is-active");
-            }
-          }
-        }
-      });
-    };
-
-    document.getElementById("stopBtn").addEventListener("click", stopPlayback);
-    document.getElementById("randomBtn").addEventListener("click", () => {
-      const pool = getFilteredVoices().length > 0 ? getFilteredVoices() : VOICES;
-      const idx = Math.floor(Math.random() * pool.length);
-      playVoice(pool[idx]);
-    });
-
-    searchInputEl.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderCards();
-    });
-
-    renderTabs();
-    renderCards();
-  </script>
-</body>
-</html>
+            statusTextEl.textCont
