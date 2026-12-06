@@ -1,0 +1,79 @@
+// ============================================================
+// 清澄ライラのふしぎなボイス - ボイスデータ定義ファイル
+// 日々のボイス追加・時間調整・配信追加はこのファイルのみ編集してください
+// ============================================================
+
+window.VOICE_CONFIG = {
+  // 初期状態で読み込むメイン動画ID
+  defaultVideoId: "zSmwIonV55U",
+
+  // 出典アーカイブ一覧（複数配信から追加する場合はここに追記）
+  archives: {
+    zSmwIonV55U: {
+      title: "【ライラの枠】収益化記念！歌枠リレー！【 #UNIT_B / #清澄ライラ】",
+      url: "https://www.youtube.com/live/zSmwIonV55U"
+    }
+  },
+
+  // ボイス一覧
+  // ※ videoId を省略した場合は defaultVideoId が自動的に使われます
+  // ※ start / end は "15:29.0" のようなタイムスタンプでも 158.0 のような秒数でも指定可能です
+  voices: [
+    {
+      id: "moshi-moshi",
+      label: "もしもし聞こえますか？",
+      category: "あいさつ・MC",
+      start: 158.0,
+      end: 164.5
+    },
+    {
+      id: "koe-gatagata",
+      label: "声がガタガタです…",
+      category: "あいさつ・MC",
+      start: 579.0,
+      end: 584.2
+    },
+    {
+      id: "raira-tan",
+      label: "「ライラたん」て呼んでいいですよ",
+      category: "あいさつ・MC",
+      start: "15:29.0",
+      end: "15:33.4"
+    },
+    {
+      id: "osenbei",
+      label: "おせんべい喋りました",
+      category: "おしゃべり",
+      start: "16:27.5",
+      end: "16:34.1"
+    },
+    {
+      id: "plank-3min",
+      label: "プランク3分てキツくて…",
+      category: "おしゃべり",
+      start: "27:21.5",
+      end: "27:28.6"
+    },
+    {
+      id: "ika-senbei",
+      label: "イカせんべいの音です",
+      category: "音あそび",
+      start: 2436.0,
+      end: 2444.0
+    },
+    {
+      id: "ramune-can",
+      label: "たまごっちラムネのカンカンの音",
+      category: "音あそび",
+      start: 2455.0,
+      end: 2466.0
+    },
+    {
+      id: "bye-bye",
+      label: "ありがとうございました！バイバイ",
+      category: "エンディング",
+      start: 2871.1,
+      end: "47:59.0"
+    }
+  ]
+};
