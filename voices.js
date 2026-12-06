@@ -95,6 +95,39 @@ window.VOICE_CONFIG = {
       start: "06:58.0",
       end: "07:06.0",
       loud: true
+    },
+        // 【MiSide】枠（irE4c5EUNoI）追加ボイス
+    {
+      id: "miside-greeting-lyra",
+      videoId: "irE4c5EUNoI",
+      label: "みなさ～ん、清澄ライラでーす",
+      category: "あいさつ・MC",
+      start: "01:10.0",
+      end: "01:27.0"
+    },
+    {
+      id: "miside-lyra-pov",
+      videoId: "irE4c5EUNoI",
+      label: "これからはライラ視点で配信できるんです！",
+      category: "おしゃべり",
+      start: "06:10.0",
+      end: "06:22.0"
+    },
+    {
+      id: "miside-horror-honhonhon",
+      videoId: "irE4c5EUNoI",
+      label: "みなさんホラーお好きでしょ？ほんほんほん",
+      category: "おしゃべり",
+      start: "08:03.0",
+      end: "08:15.0"
+    },
+    {
+      id: "miside-cant-watch-directly",
+      videoId: "irE4c5EUNoI",
+      label: "怖いのはあんまり直視できないんです⋯",
+      category: "おしゃべり",
+      start: "09:03.0",
+      end: "09:33.0"
     }
   ]
 };
