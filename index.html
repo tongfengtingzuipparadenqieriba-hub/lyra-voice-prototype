@@ -462,12 +462,60 @@
       border-color: var(--sub-violet);
     }
 
-    .archive-list {
+    .archive-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .archive-head {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .archive-toggle-btn {
+      background: var(--main-mist);
+      color: var(--sub-violet-dark);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 3px 11px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .archive-toggle-btn:hover {
+      background: var(--sub-violet-soft);
+      border-color: var(--sub-violet);
+    }
+
+    .archive-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .archive-panel.is-open {
+      display: block;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       list-style: none;
-      margin-top: 2px;
+    }
+
+    .archive-list li {
+      font-size: 0.76rem;
+      line-height: 1.5;
     }
 
     footer a {
@@ -616,9 +664,16 @@
         </p>
         <button id="openNoticeBtn" class="notice-link-btn" type="button">権利・免責・利用案内</button>
       </div>
-      <div>
-        <span>出典アーカイブ：</span>
-        <ul id="archiveLinks" class="archive-list"></ul>
+      <div class="archive-box">
+        <div class="archive-head">
+          <span>出典アーカイブ（<span id="archiveCount">0</span>件）</span>
+          <button id="toggleArchiveBtn" class="archive-toggle-btn" type="button" aria-expanded="false">
+            一覧を開く
+          </button>
+        </div>
+        <div id="archivePanel" class="archive-panel">
+          <ul id="archiveLinks" class="archive-list"></ul>
+        </div>
       </div>
     </footer>
   </div>
@@ -710,6 +765,9 @@
     const noticeModalEl = document.getElementById("noticeModal");
     const openNoticeBtnEl = document.getElementById("openNoticeBtn");
     const closeNoticeBtnEl = document.getElementById("closeNoticeBtn");
+    const toggleArchiveBtnEl = document.getElementById("toggleArchiveBtn");
+    const archivePanelEl = document.getElementById("archivePanel");
+    const archiveCountEl = document.getElementById("archiveCount");
 
     function loadFavorites() {
       try {
@@ -743,7 +801,15 @@
       const listEl = document.getElementById("archiveLinks");
       const archives = CONFIG.archives || {};
       const entries = Object.entries(archives);
-      if (entries.length === 0) return;
+
+      if (archiveCountEl) {
+        archiveCountEl.textContent = String(entries.length);
+      }
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<li>登録されたアーカイブはありません。</li>`;
+        return;
+      }
 
       listEl.innerHTML = entries
         .map(
@@ -751,6 +817,14 @@
             `<li><a href="${info.url || `https://www.youtube.com/watch?v=${id}`}" target="_blank" rel="noopener noreferrer">${info.title || id}</a></li>`
         )
         .join("");
+    }
+
+    if (toggleArchiveBtnEl && archivePanelEl) {
+      toggleArchiveBtnEl.addEventListener("click", () => {
+        const isOpen = archivePanelEl.classList.toggle("is-open");
+        toggleArchiveBtnEl.setAttribute("aria-expanded", String(isOpen));
+        toggleArchiveBtnEl.textContent = isOpen ? "一覧を閉じる" : "一覧を開く";
+      });
     }
 
     function renderTabs() {
@@ -872,7 +946,7 @@
         player.pauseVideo();
       }
     }
-    
+
     function startSegmentMonitor(voice) {
       clearMonitor();
       currentVoice = voice;
