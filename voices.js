@@ -102,7 +102,7 @@ window.VOICE_CONFIG = {
       videoId: "irE4c5EUNoI",
       label: "みなさ～ん、清澄ライラでーす",
       category: "あいさつ・MC",
-      start: "01:10.3",
+      start: "01:10.4",
       end: "01:27.0"
     },
     {
