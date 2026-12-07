@@ -28,7 +28,8 @@ window.VOICE_CONFIG = {
       label: "もしもし聞こえますか？",
       category: "あいさつ・MC",
       start: 158.0,
-      end: 164.5
+      end: 164.5,
+      whisper: true
     },
     {
       id: "koe-gatagata",
