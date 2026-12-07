@@ -36,49 +36,56 @@ window.VOICE_CONFIG = {
       label: "声がガタガタです…",
       category: "あいさつ・MC",
       start: 579.0,
-      end: 584.2
+      end: 584.2,
+      whisper: true
     },
     {
       id: "raira-tan",
       label: "「ライラたん」て呼んでいいですよ",
       category: "あいさつ・MC",
       start: "15:29.0",
-      end: "15:33.4"
+      end: "15:33.4",
+      whisper: true
     },
     {
       id: "osenbei",
       label: "おせんべい喋りました",
       category: "おしゃべり",
       start: "16:27.5",
-      end: "16:34.1"
+      end: "16:34.1",
+      whisper: true
     },
     {
       id: "plank-3min",
       label: "プランク3分てキツくて…",
       category: "おしゃべり",
       start: "27:21.5",
-      end: "27:28.6"
+      end: "27:28.6",
+      whisper: true
     },
     {
       id: "ika-senbei",
       label: "イカせんべいの音です",
       category: "音あそび",
       start: 2436.0,
-      end: 2444.0
+      end: 2444.0,
+      whisper: true
     },
     {
       id: "ramune-can",
       label: "たまごっちラムネのカンカンの音",
       category: "音あそび",
       start: 2455.0,
-      end: 2466.0
+      end: 2466.0,
+      whisper: true
     },
     {
       id: "bye-bye",
       label: "ありがとうございました！バイバイ",
       category: "エンディング",
       start: 2871.1,
-      end: "47:59.0"
+      end: "47:59.0",
+      whisper: true
     },
     {
       id: "miside-windows",
