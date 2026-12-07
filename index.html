@@ -405,7 +405,7 @@
       border-radius: var(--radius-sm);
       letter-spacing: 0.02em;
     }
-    
+
     .fav-toggle {
       background: none;
       border: none;
@@ -834,7 +834,7 @@
       let monitorTimer = null;
       let hasScrolledForCurrentPlay = false;
 
-      const categoryBarEl = document.getElementById("categoryBar");
+      const filterTabsEl = document.getElementById("filterTabs");
       const searchInputEl = document.getElementById("searchInput");
       const voiceGridEl = document.getElementById("voiceGrid");
       const nowPlayingEl = document.getElementById("nowPlaying");
@@ -842,16 +842,26 @@
       const statusTextEl = document.getElementById("statusText");
       const stopBtnEl = document.getElementById("stopBtn");
       const randomBtnEl = document.getElementById("randomBtn");
-      const archiveListEl = document.getElementById("archiveList");
+      const archiveCountEl = document.getElementById("archiveCount");
+      const archiveLinksEl = document.getElementById("archiveLinks");
+      const toggleArchiveBtnEl = document.getElementById("toggleArchiveBtn");
+      const archivePanelEl = document.getElementById("archivePanel");
+      const openNoticeBtnEl = document.getElementById("openNoticeBtn");
+      const closeNoticeBtnEl = document.getElementById("closeNoticeBtn");
+      const noticeModalEl = document.getElementById("noticeModal");
 
       function renderArchives() {
-        if (!archiveListEl) return;
         const entries = Object.entries(ARCHIVES);
+        if (archiveCountEl) {
+          archiveCountEl.textContent = String(entries.length);
+        }
+        if (!archiveLinksEl) return;
+
         if (entries.length === 0) {
-          archiveListEl.innerHTML = `<li>出典アーカイブ情報は準備中です。</li>`;
+          archiveLinksEl.innerHTML = `<li>出典アーカイブ情報は準備中です。</li>`;
           return;
         }
-        archiveListEl.innerHTML = entries
+        archiveLinksEl.innerHTML = entries
           .map(([vid, info]) => {
             const title = info && info.title ? info.title : `動画ID: ${vid}`;
             const url =
@@ -870,19 +880,20 @@
       }
 
       function renderCategories() {
+        if (!filterTabsEl) return;
         const cats = getCategories();
-        categoryBarEl.innerHTML = "";
+        filterTabsEl.innerHTML = "";
         cats.forEach((cat) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "cat-btn" + (cat === selectedCategory ? " is-active" : "");
+          btn.className = "tab-btn" + (cat === selectedCategory ? " is-selected" : "");
           btn.textContent = cat;
           btn.addEventListener("click", () => {
             selectedCategory = cat;
             renderCategories();
             renderCards();
           });
-          categoryBarEl.appendChild(btn);
+          filterTabsEl.appendChild(btn);
         });
       }
 
@@ -919,7 +930,7 @@
 
         if (list.length === 0) {
           const empty = document.createElement("div");
-          empty.className = "empty-state";
+          empty.className = "empty-msg";
           empty.textContent = "条件に一致するボイスが見つかりませんでした。";
           voiceGridEl.appendChild(empty);
           return;
@@ -1091,6 +1102,34 @@
         playVoice(next);
       }
 
+      if (toggleArchiveBtnEl && archivePanelEl) {
+        toggleArchiveBtnEl.addEventListener("click", () => {
+          const isOpen = archivePanelEl.classList.toggle("is-open");
+          toggleArchiveBtnEl.setAttribute("aria-expanded", String(isOpen));
+          toggleArchiveBtnEl.textContent = isOpen ? "一覧を閉じる" : "一覧を開く";
+        });
+      }
+
+      if (openNoticeBtnEl && noticeModalEl) {
+        openNoticeBtnEl.addEventListener("click", () => {
+          noticeModalEl.classList.add("is-open");
+        });
+      }
+
+      if (closeNoticeBtnEl && noticeModalEl) {
+        closeNoticeBtnEl.addEventListener("click", () => {
+          noticeModalEl.classList.remove("is-open");
+        });
+      }
+
+      if (noticeModalEl) {
+        noticeModalEl.addEventListener("click", (e) => {
+          if (e.target === noticeModalEl) {
+            noticeModalEl.classList.remove("is-open");
+          }
+        });
+      }
+
       stopBtnEl.addEventListener("click", stopPlayback);
       randomBtnEl.addEventListener("click", playRandomVoice);
       searchInputEl.addEventListener("input", (e) => {
@@ -1107,7 +1146,7 @@
         const initialVideoId = initialVoice ? initialVoice.videoId : DEFAULT_VIDEO_ID;
         const initialStart = initialVoice ? Math.floor(initialVoice.start) : 0;
 
-        player = new YT.Player("ytPlayer", {
+        player = new YT.Player("player", {
           videoId: initialVideoId,
           playerVars: {
             playsinline: 1,
