@@ -136,7 +136,7 @@ window.VOICE_CONFIG = {
       category: "おしゃべり",
       start: "09:03.0",
       end: "09:33.0"
-    }
+    },
     {
       id: "miside-move-aa",
       videoId: "irE4c5EUNoI",
