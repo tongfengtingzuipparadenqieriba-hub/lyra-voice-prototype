@@ -394,6 +394,17 @@
       border-radius: var(--radius-sm);
       letter-spacing: 0.02em;
     }
+
+    .card-whisper {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--sub-violet-dark);
+      background: rgba(136, 113, 226, 0.1);
+      border: 1px solid rgba(136, 113, 226, 0.35);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.02em;
+    }
     
     .fav-toggle {
       background: none;
@@ -861,7 +872,7 @@
       });
     }
 
-    function getFilteredVoices() {
+     function getFilteredVoices() {
       const q = searchQuery.trim().toLowerCase();
       return VOICES.filter((v) => {
         const matchCat =
@@ -869,11 +880,13 @@
           (selectedCategory === "お気に入り" && favorites.has(v.id)) ||
           v.category === selectedCategory;
         const warnText = v.loud ? "音量注意" : "";
+        const whisperText = v.whisper ? "ささやき" : "";
         const matchQuery =
           !q ||
           v.label.toLowerCase().includes(q) ||
           v.category.toLowerCase().includes(q) ||
-          warnText.includes(q);
+          warnText.includes(q) ||
+          whisperText.includes(q);
         return matchCat && matchQuery;
       });
     }
@@ -899,11 +912,15 @@
         const warnBadge = voice.loud
           ? `<span class="card-warn">音量注意</span>`
           : "";
+        const whisperBadge = voice.whisper
+          ? `<span class="card-whisper">ささやき</span>`
+          : "";
 
         card.innerHTML = `
           <div class="card-top">
             <div class="card-badges">
               <span class="card-cat">${voice.category}</span>
+              ${whisperBadge}
               ${warnBadge}
             </div>
             <button
