@@ -97,30 +97,6 @@ window.VOICE_CONFIG = {
       end: "01:22.7"
     },
     {
-      id: "miside-lyra-pov",
-      videoId: "irE4c5EUNoI",
-      label: "これからはライラ視点で配信できるんです！",
-      category: "おしゃべり",
-      start: "06:10.0",
-      end: "06:22.0"
-    },
-    {
-      id: "miside-horror-honhonhon",
-      videoId: "irE4c5EUNoI",
-      label: "みなさんホラーお好きでしょ？ほんほんほん",
-      category: "おしゃべり",
-      start: "08:03.0",
-      end: "08:15.0"
-    },
-    {
-      id: "miside-cant-watch-directly",
-      videoId: "irE4c5EUNoI",
-      label: "怖いのはあんまり直視できないんです⋯",
-      category: "おしゃべり",
-      start: "09:03.0",
-      end: "09:33.0"
-    },
-    {
       id: "miside-move-aa",
       videoId: "irE4c5EUNoI",
       label: "移動します⋯あーっ！！",
