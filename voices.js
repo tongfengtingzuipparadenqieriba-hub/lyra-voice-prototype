@@ -137,5 +137,14 @@ window.VOICE_CONFIG = {
       start: "09:03.0",
       end: "09:33.0"
     }
+    {
+      id: "miside-move-aa",
+      videoId: "irE4c5EUNoI",
+      label: "移動します⋯あーっ！！",
+      category: "あいさつ・MC",
+      start: "12:13.0",
+      end: "12:30.0",
+      loud: true
+    }
   ]
 };
