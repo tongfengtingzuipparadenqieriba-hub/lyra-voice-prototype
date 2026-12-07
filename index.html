@@ -753,367 +753,411 @@
   <script src="voices.js"></script>
 
   <script>
-    const FAV_STORAGE_KEY = "lyra_voice_favs_v1";
+    (function () {
+      const CONFIG = window.VOICE_CONFIG || {};
+      const DEFAULT_VIDEO_ID = CONFIG.defaultVideoId || "zSmwIonV55U";
+      const ARCHIVES = CONFIG.archives || {};
+      const RAW_VOICES = Array.isArray(CONFIG.voices) ? CONFIG.voices : [];
 
-    function toSec(timeStr) {
-      if (typeof timeStr === "number") return timeStr;
-      const parts = String(timeStr).split(":").map(Number);
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      return 0;
-    }
+      const STORAGE_KEY_FAVS = "lyra_fushigi_voice_favs_v1";
 
-    const CONFIG = window.VOICE_CONFIG || { defaultVideoId: "", archives: {}, voices: [] };
-    const DEFAULT_VIDEO_ID = CONFIG.defaultVideoId;
-    const VOICES = (CONFIG.voices || []).map((v) => ({
-      ...v,
-      videoId: v.videoId || DEFAULT_VIDEO_ID,
-      start: toSec(v.start),
-      end: toSec(v.end)
-    }));
-
-    const dynamicCategories = [...new Set(VOICES.map((v) => v.category).filter(Boolean))];
-    const CATEGORIES = ["すべて", "お気に入り", ...dynamicCategories];
-
-    let player = null;
-    let isPlayerReady = false;
-    let loadedVideoId = DEFAULT_VIDEO_ID;
-    let monitorTimer = null;
-    let currentVoice = null;
-    let pendingVoice = null;
-    let selectedCategory = "すべて";
-    let searchQuery = "";
-    let favorites = loadFavorites();
-
-    const nowPlayingEl = document.getElementById("nowPlaying");
-    const statusTextEl = document.getElementById("statusText");
-    const statusDotEl = document.getElementById("statusDot");
-    const voiceGridEl = document.getElementById("voiceGrid");
-    const filterTabsEl = document.getElementById("filterTabs");
-    const searchInputEl = document.getElementById("searchInput");
-    const noticeModalEl = document.getElementById("noticeModal");
-    const openNoticeBtnEl = document.getElementById("openNoticeBtn");
-    const closeNoticeBtnEl = document.getElementById("closeNoticeBtn");
-    const toggleArchiveBtnEl = document.getElementById("toggleArchiveBtn");
-    const archivePanelEl = document.getElementById("archivePanel");
-    const archiveCountEl = document.getElementById("archiveCount");
-
-    function loadFavorites() {
-      try {
-        const raw = localStorage.getItem(FAV_STORAGE_KEY);
-        return raw ? new Set(JSON.parse(raw)) : new Set();
-      } catch {
-        return new Set();
-      }
-    }
-
-    function saveFavorites() {
-      try {
-        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...favorites]));
-      } catch {
-        // ストレージ制限時は無視
-      }
-    }
-
-    function formatSec(sec) {
-      const m = Math.floor(sec / 60);
-      const s = (sec % 60).toFixed(1).padStart(4, "0");
-      return `${m}:${s}`;
-    }
-
-    function formatDuration(start, end) {
-      const dur = Math.max(0, end - start);
-      return `${dur.toFixed(1)}秒`;
-    }
-
-    function renderArchiveLinks() {
-      const listEl = document.getElementById("archiveLinks");
-      const archives = CONFIG.archives || {};
-      const entries = Object.entries(archives);
-
-      if (archiveCountEl) {
-        archiveCountEl.textContent = String(entries.length);
+      function parseTimeSec(val) {
+        if (typeof val === "number" && Number.isFinite(val)) return val;
+        if (typeof val === "string") {
+          const trimmed = val.trim();
+          if (/^\d+(\.\d+)?$/.test(trimmed)) {
+            return parseFloat(trimmed);
+          }
+          const parts = trimmed.split(":").map((p) => parseFloat(p));
+          if (parts.length === 2 && parts.every((n) => Number.isFinite(n))) {
+            return parts[0] * 60 + parts[1];
+          }
+          if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
+            return parts[0] * 3600 + parts[1] * 60 + parts[2];
+          }
+        }
+        return 0;
       }
 
-      if (entries.length === 0) {
-        listEl.innerHTML = `<li>登録されたアーカイブはありません。</li>`;
-        return;
+      function formatSec(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
       }
 
-      listEl.innerHTML = entries
-        .map(
-          ([id, info]) =>
-            `<li><a href="${info.url || `https://www.youtube.com/watch?v=${id}`}" target="_blank" rel="noopener noreferrer">${info.title || id}</a></li>`
-        )
-        .join("");
-    }
+      function formatDuration(start, end) {
+        const diff = Math.max(0.5, end - start);
+        return `${diff.toFixed(1)}秒`;
+      }
 
-    if (toggleArchiveBtnEl && archivePanelEl) {
-      toggleArchiveBtnEl.addEventListener("click", () => {
-        const isOpen = archivePanelEl.classList.toggle("is-open");
-        toggleArchiveBtnEl.setAttribute("aria-expanded", String(isOpen));
-        toggleArchiveBtnEl.textContent = isOpen ? "一覧を閉じる" : "一覧を開く";
+      const VOICES = RAW_VOICES.map((v, idx) => {
+        const startSec = parseTimeSec(v.start);
+        const endSec = parseTimeSec(v.end);
+        return {
+          id: v.id || `voice-${idx}`,
+          videoId: v.videoId || DEFAULT_VIDEO_ID,
+          label: v.label || "無題ボイス",
+          category: v.category || "その他",
+          start: startSec,
+          end: endSec > startSec ? endSec : startSec + 5,
+          loud: Boolean(v.loud),
+          whisper: Boolean(v.whisper)
+        };
       });
-    }
 
-    function renderTabs() {
-      filterTabsEl.innerHTML = "";
-      CATEGORIES.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tab-btn" + (cat === selectedCategory ? " is-selected" : "");
-        btn.textContent = cat;
-        btn.addEventListener("click", () => {
-          selectedCategory = cat;
-          renderTabs();
-          renderCards();
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_FAVS);
+          if (!raw) return new Set();
+          const arr = JSON.parse(raw);
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch (_) {
+          return new Set();
+        }
+      }
+
+      function saveFavorites(set) {
+        try {
+          localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify([...set]));
+        } catch (_) {}
+      }
+
+      let favorites = loadFavorites();
+      let selectedCategory = "すべて";
+      let searchQuery = "";
+      let currentVoice = null;
+      let player = null;
+      let isPlayerReady = false;
+      let pendingVoice = null;
+      let loadedVideoId = null;
+      let monitorTimer = null;
+      let hasScrolledForCurrentPlay = false;
+
+      const categoryBarEl = document.getElementById("categoryBar");
+      const searchInputEl = document.getElementById("searchInput");
+      const voiceGridEl = document.getElementById("voiceGrid");
+      const nowPlayingEl = document.getElementById("nowPlaying");
+      const statusDotEl = document.getElementById("statusDot");
+      const statusTextEl = document.getElementById("statusText");
+      const stopBtnEl = document.getElementById("stopBtn");
+      const randomBtnEl = document.getElementById("randomBtn");
+      const archiveListEl = document.getElementById("archiveList");
+
+      function renderArchives() {
+        if (!archiveListEl) return;
+        const entries = Object.entries(ARCHIVES);
+        if (entries.length === 0) {
+          archiveListEl.innerHTML = `<li>出典アーカイブ情報は準備中です。</li>`;
+          return;
+        }
+        archiveListEl.innerHTML = entries
+          .map(([vid, info]) => {
+            const title = info && info.title ? info.title : `動画ID: ${vid}`;
+            const url =
+              info && info.url
+                ? info.url
+                : `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`;
+            return `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a></li>`;
+          })
+          .join("");
+      }
+
+      function getCategories() {
+        const set = new Set(["すべて", "お気に入り"]);
+        VOICES.forEach((v) => set.add(v.category));
+        return [...set];
+      }
+
+      function renderCategories() {
+        const cats = getCategories();
+        categoryBarEl.innerHTML = "";
+        cats.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (cat === selectedCategory ? " is-active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            selectedCategory = cat;
+            renderCategories();
+            renderCards();
+          });
+          categoryBarEl.appendChild(btn);
         });
-        filterTabsEl.appendChild(btn);
-      });
-    }
-
-     function getFilteredVoices() {
-      const q = searchQuery.trim().toLowerCase();
-      return VOICES.filter((v) => {
-        const matchCat =
-          selectedCategory === "すべて" ||
-          (selectedCategory === "お気に入り" && favorites.has(v.id)) ||
-          v.category === selectedCategory;
-        const warnText = v.loud ? "音量注意" : "";
-        const whisperText = v.whisper ? "ささやき" : "";
-        const matchQuery =
-          !q ||
-          v.label.toLowerCase().includes(q) ||
-          v.category.toLowerCase().includes(q) ||
-          warnText.includes(q) ||
-          whisperText.includes(q);
-        return matchCat && matchQuery;
-      });
-    }
-
-    function renderCards() {
-      const list = getFilteredVoices();
-      voiceGridEl.innerHTML = "";
-
-      if (list.length === 0) {
-        voiceGridEl.innerHTML = `<div class="empty-msg">条件に一致するボイスが見つかりませんでした。</div>`;
-        return;
       }
 
-      list.forEach((voice) => {
-        const card = document.createElement("div");
-        card.className = "voice-card" + (currentVoice && currentVoice.id === voice.id ? " is-playing" : "");
-        card.dataset.voiceId = voice.id;
-        card.setAttribute("role", "button");
-        card.setAttribute("tabindex", "0");
+      function getFilteredVoices() {
+        const q = searchQuery.trim().toLowerCase();
+        return VOICES.filter((v) => {
+          const matchCat =
+            selectedCategory === "すべて" ||
+            (selectedCategory === "お気に入り" && favorites.has(v.id)) ||
+            v.category === selectedCategory;
+          const warnText = v.loud ? "音量注意" : "";
+          const whisperText = v.whisper ? "ささやき" : "";
+          const matchQuery =
+            !q ||
+            v.label.toLowerCase().includes(q) ||
+            v.category.toLowerCase().includes(q) ||
+            warnText.includes(q) ||
+            whisperText.includes(q);
+          return matchCat && matchQuery;
+        });
+      }
 
-        const isFav = favorites.has(voice.id);
+      function syncActiveCard() {
+        const cards = voiceGridEl.querySelectorAll(".voice-card");
+        cards.forEach((card) => {
+          const isCurrent = currentVoice && card.dataset.id === currentVoice.id;
+          card.classList.toggle("is-playing", Boolean(isCurrent));
+        });
+      }
 
-        const warnBadge = voice.loud
-          ? `<span class="card-warn">音量注意</span>`
-          : "";
-        const whisperBadge = voice.whisper
-          ? `<span class="card-whisper">ささやき</span>`
-          : "";
+      function renderCards() {
+        const list = getFilteredVoices();
+        voiceGridEl.innerHTML = "";
 
-        card.innerHTML = `
-          <div class="card-top">
-            <div class="card-badges">
-              <span class="card-cat">${voice.category}</span>
-              ${whisperBadge}
-              ${warnBadge}
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "条件に一致するボイスが見つかりませんでした。";
+          voiceGridEl.appendChild(empty);
+          return;
+        }
+
+        list.forEach((voice) => {
+          const card = document.createElement("div");
+          card.className =
+            "voice-card" +
+            (currentVoice && currentVoice.id === voice.id ? " is-playing" : "");
+          card.dataset.id = voice.id;
+
+          const isFav = favorites.has(voice.id);
+          const warnBadge = voice.loud
+            ? `<span class="card-warn">音量注意</span>`
+            : "";
+          const whisperBadge = voice.whisper
+            ? `<span class="card-whisper">ささやき</span>`
+            : "";
+
+          card.innerHTML = `
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="card-cat">${voice.category}</span>
+                ${whisperBadge}
+                ${warnBadge}
+              </div>
+              <button
+                type="button"
+                class="fav-toggle ${isFav ? "is-fav" : ""}"
+                aria-label="お気に入り切替"
+                title="お気に入り"
+              >${isFav ? "★" : "☆"}</button>
             </div>
-            <button
-              type="button"
-              class="fav-toggle ${isFav ? "is-fav" : ""}"
-              aria-label="お気に入り切替"
-              title="お気に入り"
-            >${isFav ? "★" : "☆"}</button>
-          </div>
-          <div class="card-label">${voice.label}</div>
-          <div class="card-foot">
-            <span>${formatSec(voice.start)} - ${formatSec(voice.end)}</span>
-            <span>約${formatDuration(voice.start, voice.end)}</span>
-          </div>
-        `;
+            <div class="card-label">${voice.label}</div>
+            <div class="card-foot">
+              <span>${formatSec(voice.start)} - ${formatSec(voice.end)}</span>
+              <span>約${formatDuration(voice.start, voice.end)}</span>
+            </div>
+          `;
 
-        card.addEventListener("click", (e) => {
-          if (e.target.closest(".fav-toggle")) return;
-          playVoice(voice);
-        });
+          const favBtn = card.querySelector(".fav-toggle");
+          favBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (favorites.has(voice.id)) {
+              favorites.delete(voice.id);
+            } else {
+              favorites.add(voice.id);
+            }
+            saveFavorites(favorites);
+            if (selectedCategory === "お気に入り") {
+              renderCards();
+            } else {
+              favBtn.classList.toggle("is-fav", favorites.has(voice.id));
+              favBtn.textContent = favorites.has(voice.id) ? "★" : "☆";
+            }
+          });
 
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
+          card.addEventListener("click", () => {
             playVoice(voice);
-          }
+          });
+
+          voiceGridEl.appendChild(card);
         });
-
-        const favBtn = card.querySelector(".fav-toggle");
-        favBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (favorites.has(voice.id)) {
-            favorites.delete(voice.id);
-          } else {
-            favorites.add(voice.id);
-          }
-          saveFavorites();
-          renderCards();
-        });
-
-        voiceGridEl.appendChild(card);
-      });
-    }
-
-    function syncActiveCard() {
-      const activeId = currentVoice ? currentVoice.id : null;
-      document.querySelectorAll(".voice-card").forEach((card) => {
-        card.classList.toggle("is-playing", card.dataset.voiceId === activeId);
-      });
-    }
-
-    function clearMonitor() {
-      if (monitorTimer !== null) {
-        clearInterval(monitorTimer);
-        monitorTimer = null;
       }
-    }
 
-    function stopPlayback() {
-      clearMonitor();
-      currentVoice = null;
-      pendingVoice = null;
-      syncActiveCard();
-      statusDotEl.classList.remove("is-active");
-      statusTextEl.textContent = "停止中";
-      if (isPlayerReady && player && typeof player.pauseVideo === "function") {
-        player.pauseVideo();
+      function clearMonitor() {
+        if (monitorTimer !== null) {
+          clearInterval(monitorTimer);
+          monitorTimer = null;
+        }
       }
-    }
 
-    function startSegmentMonitor(voice) {
-      clearMonitor();
-      currentVoice = voice;
-      syncActiveCard();
-      nowPlayingEl.textContent = voice.label;
+      function scrollToDeckIfNeeded() {
+        if (hasScrolledForCurrentPlay) return;
+        const deckEl = document.querySelector(".deck");
+        if (!deckEl) return;
 
-      monitorTimer = setInterval(() => {
-        if (!isPlayerReady || !player || typeof player.getCurrentTime !== "function") return;
-        const state = player.getPlayerState();
-        const t = player.getCurrentTime();
+        const rect = deckEl.getBoundingClientRect();
+        if (rect.top < 0) {
+          hasScrolledForCurrentPlay = true;
+          deckEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
 
-        if (state === YT.PlayerState.PLAYING) {
-          if (t < voice.start - 0.5) {
-            statusDotEl.classList.remove("is-active");
-            statusTextEl.textContent = "広告・頭出し待機中...";
-            return;
+      function startSegmentMonitor(voice) {
+        clearMonitor();
+        monitorTimer = setInterval(() => {
+          if (!player || typeof player.getCurrentTime !== "function") return;
+          const state =
+            typeof player.getPlayerState === "function"
+              ? player.getPlayerState()
+              : null;
+          const t = player.getCurrentTime();
+
+          if (state === YT.PlayerState.PLAYING) {
+            if (t < voice.start - 0.5) {
+              statusDotEl.classList.remove("is-active");
+              statusTextEl.textContent = "広告・頭出し待機中...";
+              scrollToDeckIfNeeded();
+              return;
+            }
+            statusDotEl.classList.add("is-active");
+            statusTextEl.textContent = `再生中 (${formatSec(t)} / 終了 ${formatSec(voice.end)})`;
           }
-
-          statusDotEl.classList.add("is-active");
-          statusTextEl.textContent = `再生中 (${t.toFixed(1)}s / ${voice.end.toFixed(1)}s)`;
 
           if (t >= voice.end) {
             player.pauseVideo();
             clearMonitor();
             statusDotEl.classList.remove("is-active");
-            statusTextEl.textContent = "再生完了（再クリックでリピート）";
+            statusTextEl.textContent = "再生終了（停止中）";
           }
-        } else if (state === YT.PlayerState.BUFFERING) {
-          statusTextEl.textContent = "読み込み中...";
+        }, 150);
+      }
+
+      function playVoice(voice) {
+        nowPlayingEl.textContent = voice.label;
+        currentVoice = voice;
+        hasScrolledForCurrentPlay = false;
+        syncActiveCard();
+
+        if (!isPlayerReady || !player) {
+          pendingVoice = voice;
+          statusTextEl.textContent = "プレーヤー初期化待ち...";
+          return;
         }
-      }, 50);
-    }
 
-    function playVoice(voice) {
-      nowPlayingEl.textContent = voice.label;
-      currentVoice = voice;
-      syncActiveCard();
+        if (loadedVideoId !== voice.videoId) {
+          loadedVideoId = voice.videoId;
+          scrollToDeckIfNeeded();
+          player.loadVideoById({
+            videoId: voice.videoId,
+            startSeconds: voice.start
+          });
+        } else {
+          player.seekTo(voice.start, true);
+          player.playVideo();
+        }
 
-      if (!isPlayerReady || !player) {
-        pendingVoice = voice;
-        statusTextEl.textContent = "プレーヤー初期化待ち...";
-        return;
+        startSegmentMonitor(voice);
       }
 
-      if (loadedVideoId !== voice.videoId) {
-        loadedVideoId = voice.videoId;
-        player.loadVideoById({
-          videoId: voice.videoId,
-          startSeconds: voice.start
-        });
-      } else {
-        player.seekTo(voice.start, true);
-        player.playVideo();
+      function stopPlayback() {
+        clearMonitor();
+        pendingVoice = null;
+        currentVoice = null;
+        syncActiveCard();
+        if (player && typeof player.pauseVideo === "function") {
+          player.pauseVideo();
+        }
+        nowPlayingEl.textContent = "ボイスカードを選んでください";
+        statusDotEl.classList.remove("is-active");
+        statusTextEl.textContent = "停止中";
       }
 
-      startSegmentMonitor(voice);
-    }
+      function playRandomVoice() {
+        const pool = getFilteredVoices();
+        const candidates = pool.length > 0 ? pool : VOICES;
+        if (candidates.length === 0) return;
 
-    function openNoticeModal() {
-      noticeModalEl.classList.add("is-open");
-    }
-
-    function closeNoticeModal() {
-      noticeModalEl.classList.remove("is-open");
-    }
-
-    openNoticeBtnEl.addEventListener("click", openNoticeModal);
-    closeNoticeBtnEl.addEventListener("click", closeNoticeModal);
-    noticeModalEl.addEventListener("click", (e) => {
-      if (e.target === noticeModalEl) closeNoticeModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && noticeModalEl.classList.contains("is-open")) {
-        closeNoticeModal();
-      }
-    });
-
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-
-    window.onYouTubeIframeAPIReady = function () {
-      player = new YT.Player("player", {
-        videoId: DEFAULT_VIDEO_ID,
-        playerVars: {
-          playsinline: 1,
-          controls: 1,
-          rel: 0
-        },
-        events: {
-          onReady: () => {
-            isPlayerReady = true;
-            statusTextEl.textContent = "準備完了";
-            if (pendingVoice) {
-              const target = pendingVoice;
-              pendingVoice = null;
-              playVoice(target);
-            }
-          },
-          onStateChange: (event) => {
-            if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-              statusDotEl.classList.remove("is-active");
-            }
+        let next = candidates[Math.floor(Math.random() * candidates.length)];
+        if (candidates.length > 1 && currentVoice) {
+          let guard = 0;
+          while (next.id === currentVoice.id && guard < 10) {
+            next = candidates[Math.floor(Math.random() * candidates.length)];
+            guard++;
           }
         }
+        playVoice(next);
+      }
+
+      stopBtnEl.addEventListener("click", stopPlayback);
+      randomBtnEl.addEventListener("click", playRandomVoice);
+      searchInputEl.addEventListener("input", (e) => {
+        searchQuery = e.target.value || "";
+        renderCards();
       });
-    };
 
-    document.getElementById("stopBtn").addEventListener("click", stopPlayback);
-    document.getElementById("randomBtn").addEventListener("click", () => {
-      const pool = getFilteredVoices().length > 0 ? getFilteredVoices() : VOICES;
-      const idx = Math.floor(Math.random() * pool.length);
-      playVoice(pool[idx]);
-    });
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
 
-    searchInputEl.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
+      window.onYouTubeIframeAPIReady = function () {
+        const initialVoice = VOICES.find((v) => v.videoId === DEFAULT_VIDEO_ID) || VOICES[0];
+        const initialVideoId = initialVoice ? initialVoice.videoId : DEFAULT_VIDEO_ID;
+        const initialStart = initialVoice ? Math.floor(initialVoice.start) : 0;
+
+        player = new YT.Player("ytPlayer", {
+          videoId: initialVideoId,
+          playerVars: {
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            start: initialStart
+          },
+          events: {
+            onReady: function () {
+              isPlayerReady = true;
+              loadedVideoId = initialVideoId;
+              statusTextEl.textContent = "準備完了（カードを押して再生）";
+              if (pendingVoice) {
+                const v = pendingVoice;
+                pendingVoice = null;
+                playVoice(v);
+              }
+            },
+            onStateChange: function (event) {
+              if (!currentVoice) return;
+              if (event.data === YT.PlayerState.PLAYING) {
+                const t =
+                  typeof player.getCurrentTime === "function"
+                    ? player.getCurrentTime()
+                    : currentVoice.start;
+                if (t < currentVoice.start - 0.5) {
+                  statusDotEl.classList.remove("is-active");
+                  statusTextEl.textContent = "広告・頭出し待機中...";
+                  scrollToDeckIfNeeded();
+                } else {
+                  statusDotEl.classList.add("is-active");
+                  statusTextEl.textContent = "再生中";
+                }
+              } else if (event.data === YT.PlayerState.PAUSED) {
+                statusDotEl.classList.remove("is-active");
+                statusTextEl.textContent = "一時停止中";
+              } else if (event.data === YT.PlayerState.ENDED) {
+                clearMonitor();
+                statusDotEl.classList.remove("is-active");
+                statusTextEl.textContent = "再生終了";
+              }
+            }
+          }
+        });
+      };
+
+      renderArchives();
+      renderCategories();
       renderCards();
-    });
-
-    renderArchiveLinks();
-    renderTabs();
-    renderCards();
+    })();
   </script>
 </body>
 </html>
