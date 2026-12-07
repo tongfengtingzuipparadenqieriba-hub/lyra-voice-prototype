@@ -104,7 +104,7 @@ window.VOICE_CONFIG = {
       end: "07:06.0",
       loud: true
     },
-        // 【MiSide】枠（irE4c5EUNoI）追加ボイス
+    // 【MiSide】枠（irE4c5EUNoI）追加ボイス
     {
       id: "miside-greeting-lyra",
       videoId: "irE4c5EUNoI",
