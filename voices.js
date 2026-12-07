@@ -87,23 +87,6 @@ window.VOICE_CONFIG = {
       end: "47:59.0",
       whisper: true
     },
-    {
-      id: "miside-windows",
-      videoId: "irE4c5EUNoI",
-      label: "Windowsになったんです…わーい！",
-      category: "おしゃべり",
-      start: "05:00.0",
-      end: "05:13.0"
-    },
-    {
-      id: "miside-scary-honest",
-      videoId: "irE4c5EUNoI",
-      label: "正直、私にも怖い…！",
-      category: "おしゃべり",
-      start: "06:58.0",
-      end: "07:06.0",
-      loud: true
-    },
     // 【MiSide】枠（irE4c5EUNoI）追加ボイス
     {
       id: "miside-greeting-lyra",
