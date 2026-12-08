@@ -186,7 +186,7 @@ window.VOICE_CONFIG = {
       label: "ねえ吊るしてるよっ、あ゙あ゙あ゙あ゙あ゙っ！",
       category: "実況",
       start: "1:31:08.0",
-      end: "1:31:17.0",
+      end: "1:31:18.0",
       loud: true
     }
   ]
