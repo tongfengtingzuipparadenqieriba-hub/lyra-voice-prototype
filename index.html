@@ -891,13 +891,18 @@
           btn.className = "tab-btn" + (cat === selectedCategory ? " is-selected" : "");
           btn.textContent = cat;
           btn.addEventListener("click", () => {
-            selectedCategory = cat;
+            if (cat !== "すべて" && selectedCategory === cat) {
+              selectedCategory = "すべて";
+            } else {
+              selectedCategory = cat;
+            }
             renderCategories();
             renderCards();
           });
           filterTabsEl.appendChild(btn);
         });
       }
+
 
       function getFilteredVoices() {
         const q = searchQuery.trim().toLowerCase();
