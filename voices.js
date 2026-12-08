@@ -161,6 +161,33 @@ window.VOICE_CONFIG = {
       category: "実況",
       start: "1:28:09.0",
       end: "1:28:18.0"
+    },
+    {
+      id: "miside-muri-matte-muri",
+      videoId: "irE4c5EUNoI",
+      label: "あ゙あ゙あ゙あ゙あ゙！！ムリ待ってムリ！！",
+      category: "実況",
+      start: "1:29:17.0",
+      end: "1:29:26.0",
+      loud: true
+    },
+    {
+      id: "miside-muri-kamo-doushiyou",
+      videoId: "irE4c5EUNoI",
+      label: "ねぇ゙ぇ゙ぇ゙待ってムリかもどうしよう！",
+      category: "実況",
+      start: "1:29:49.0",
+      end: "1:29:53.0",
+      loud: true
+    },
+    {
+      id: "miside-tsurushiteru-aa",
+      videoId: "irE4c5EUNoI",
+      label: "ねえ吊るしてるよっ、あ゙あ゙あ゙あ゙あ゙っ！",
+      category: "実況",
+      start: "1:31:08.0",
+      end: "1:31:17.0",
+      loud: true
     }
   ]
 };
