@@ -188,6 +188,15 @@ window.VOICE_CONFIG = {
       start: "1:31:08.0",
       end: "1:31:18.0",
       loud: true
+    },
+    {
+      id: "miside-koichiwa-eee",
+      videoId: "irE4c5EUNoI",
+      label: "あ、人だ！ｺｲﾁﾜ！⋯え゙ぇ゙ぇ゙ぇ゙ぇ゙っ！",
+      category: "実況",
+      start: "2:01:56.0",
+      end: "2:02:05.0",
+      loud: true
     }
   ]
 };
