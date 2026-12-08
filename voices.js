@@ -108,7 +108,7 @@ window.VOICE_CONFIG = {
     {
       id: "miside-blind-walk-ita",
       videoId: "irE4c5EUNoI",
-      label: "（怖くて目をつぶり音だけで進む）いた？",
+      label: "（目をつぶり）怖い！ミタちゃんいた？",
       category: "実況",
       start: "49:24.0",
       end: "49:45.0"
