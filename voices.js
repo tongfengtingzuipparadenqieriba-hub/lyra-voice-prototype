@@ -112,6 +112,55 @@ window.VOICE_CONFIG = {
       category: "実況",
       start: "49:24.0",
       end: "49:34.0"
+    },
+    {
+      id: "miside-no-hand-aa",
+      videoId: "irE4c5EUNoI",
+      label: "あれ？行けない。手が出てこない⋯あーっ！",
+      category: "実況",
+      start: "56:42.0",
+      end: "56:49.0",
+      loud: true
+    },
+    {
+      id: "miside-suggoijan",
+      videoId: "irE4c5EUNoI",
+      label: "えっ！？⋯ｽｯｺﾞｲｼﾞｬﾝ!!",
+      category: "実況",
+      start: "1:03:37.0",
+      end: "1:03:47.0"
+    },
+    {
+      id: "miside-cooking-game-world",
+      videoId: "irE4c5EUNoI",
+      label: "ゲームの世界ならお料理もうまくできるかもしれない！",
+      category: "実況",
+      start: "1:06:32.0",
+      end: "1:06:40.0"
+    },
+    {
+      id: "miside-renda-dakedo",
+      videoId: "irE4c5EUNoI",
+      label: "えへへへー、連打してるだけだけどぉ",
+      category: "実況",
+      start: "1:17:15.0",
+      end: "1:17:26.0"
+    },
+    {
+      id: "miside-sneeze-mute",
+      videoId: "irE4c5EUNoI",
+      label: "ﾍｸｼｯ⋯ミュート忘れた、失礼しました",
+      category: "おしゃべり",
+      start: "1:20:00.0",
+      end: "1:20:05.0"
+    },
+    {
+      id: "miside-wait-scary-help",
+      videoId: "irE4c5EUNoI",
+      label: "ねえ待って怖い！助けて！誰か助けて！",
+      category: "実況",
+      start: "1:28:09.0",
+      end: "1:28:18.0"
     }
   ]
 };
