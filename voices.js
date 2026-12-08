@@ -108,10 +108,10 @@ window.VOICE_CONFIG = {
     {
       id: "miside-blind-walk-ita",
       videoId: "irE4c5EUNoI",
-      label: "（目をつぶり）怖い！ミタちゃんいた？",
+      label: "ごめんなさい、音はちゃんと聞いてるからっ",
       category: "実況",
       start: "49:24.0",
-      end: "49:45.0"
+      end: "49:34.0"
     }
   ]
 };
