@@ -104,6 +104,14 @@ window.VOICE_CONFIG = {
       start: "12:13.0",
       end: "12:30.0",
       loud: true
+    },
+    {
+      id: "miside-blind-walk-ita",
+      videoId: "irE4c5EUNoI",
+      label: "（怖くて目をつぶり音だけで進む）いた？",
+      category: "実況",
+      start: "49:24.0",
+      end: "49:45.0"
     }
   ]
 };
