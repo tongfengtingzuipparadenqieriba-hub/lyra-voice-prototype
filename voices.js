@@ -152,7 +152,7 @@ window.VOICE_CONFIG = {
       label: "ﾍｸｼｯ⋯ミュート忘れた、失礼しました",
       category: "おしゃべり",
       start: "1:20:00.0",
-      end: "1:20:05.0"
+      end: "1:20:07.0"
     },
     {
       id: "miside-wait-scary-help",
